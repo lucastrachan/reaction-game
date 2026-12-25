@@ -1,0 +1,20 @@
+/* The one home of the look: colours, letters, signs. The game and the UI Kit both use it. */
+@font-face{font-family:Pixel;src:url(fonts/pixel.woff2);font-display:block}
+/* Its 5 and 8 looked alike, so numbers come from a clearer pixel letter. */
+@font-face{font-family:Digits;src:url(fonts/digits.woff2);font-weight:700;unicode-range:U+30-39;size-adjust:72%;font-display:block}
+@font-face{font-family:Read;src:url(fonts/read.woff2);font-display:block}
+:root{--ink:#17131f;--paper:#fff4dc;--red:#ff3140;--green:#3dff86;--gold:#ffd23f;--u:min(100vh/760,100vw/390)}
+@supports(height:1dvh){:root{--u:min(100dvh/760,100vw/390)}}
+*{box-sizing:border-box;margin:0}
+body{font:800 18px/1.35 Read,sans-serif;color:var(--paper);background:var(--ink)}
+.big{font:700 calc(68*var(--u))/1 Digits,Pixel,sans-serif;text-shadow:0 calc(5*var(--u)) 0 #0009}
+.sign{display:inline-block;font-size:max(14px,calc(20*var(--u)));padding:.3em .8em;background:var(--ink);color:var(--paper)}
+.sign.best{font-size:max(14px,calc(18*var(--u)))}.sign.new{background:var(--gold);color:var(--ink)}
+[hidden]{display:none!important}
+svg{display:block;shape-rendering:crispEdges}
+.on-go,.on-early,.on-result{visibility:hidden}
+[data-s=go] .on-go,[data-s=result] .on-go,[data-s=early] .on-early,[data-s=result] .on-result{visibility:visible}
+[data-s=go] .on-wait,[data-s=result] .on-wait{visibility:hidden}
+[data-s=result] .car{transform:translateX(1300px);transition:transform .7s cubic-bezier(.6,0,1,.7)}
+[data-s=result].still .car{transform:translateX(150px);transition:none}
+@media(prefers-reduced-motion:reduce){[data-s=result] .car{transition:none}}

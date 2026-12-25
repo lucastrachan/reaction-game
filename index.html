@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b0f3b"><title>Reaction Game</title><link rel="icon" href="data:,"><link rel="stylesheet" href="look.css">
+<style>html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#art{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(calc(22*var(--u)),env(safe-area-inset-top)) calc(20*var(--u)) 0}
+#best{align-self:flex-end}#big{margin:calc(24*var(--u)) 0 calc(12*var(--u))}</style>
+<body data-s="ready"><svg id="art" aria-hidden="true"></svg><main id="hud"><div id="best" class="sign best"></div><div id="big" class="big" role="status"></div><div id="small" class="sign"></div></main>
+<script src="scene.js"></script><script>
+const $=i=>document.getElementById(i),B=document.body,KEY='reaction-best';
+// Private browsing can refuse storage; the game then still works, only without a kept best time.
+const load=()=>{try{return+localStorage.getItem(KEY)||0}catch{return 0}},save=v=>{try{localStorage.setItem(KEY,v)}catch{}};
+let best=load(),timer,green=0,rest=0;
+const set=(s,ms,rec)=>{B.dataset.s=s;const[b,t]=SAY[s](ms,rec);$('big').textContent=b;$('small').textContent=t;$('small').hidden=!t;$('small').classList.toggle('new',!!rec);$('best').textContent=best?`Best ${best} ms`:'Best none yet'};
+const wait=()=>{set('wait');timer=setTimeout(()=>{set('go');green=0;requestAnimationFrame(()=>requestAnimationFrame(t=>green=t))},1500+Math.random()*3000)};
+const tap=at=>{const s=B.dataset.s;
+ if(s==='wait'){clearTimeout(timer);rest=at+400;return set('early')}
+ if(s==='go'){if(!green)return;const ms=Math.max(1,Math.round(at-green)),rec=!best||ms<best;if(rec)save(best=ms);rest=at+400;return set('result',ms,rec)}
+ if(at>=rest)wait()};
+addEventListener('pointerdown',e=>{if(e.isPrimary)tap(e.timeStamp)});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();tap(e.timeStamp)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&['wait','go'].includes(B.dataset.s)){clearTimeout(timer);set('ready')}});
+$('art').innerHTML=scene();const size=()=>fit($('art'),innerWidth/innerHeight);addEventListener('resize',size);size();set('ready');
+</script></body></html>
